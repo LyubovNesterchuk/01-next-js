@@ -1,10 +1,10 @@
 "use client";
 
-
 import { deleteTask, fetchTasks } from "@/lib/task-service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { useLangStore } from "@/stores/langStore";
 
 // localhost:3000/tasks
 // Next server виконує компонент TasksPage
@@ -22,7 +22,9 @@ export default function Tasks() {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data } = useQuery({
+  const lang = useLangStore((state) => state.lang);
+
+  const { data: tasks } = useQuery({
     queryKey: ["tasks", { search: searchQuery }],
     queryFn: () => fetchTasks(searchQuery),
     refetchOnMount: false,
@@ -35,12 +37,13 @@ export default function Tasks() {
 
   return (
     <div>
+      <strong>Current lang: {lang}</strong>
       <input
         type="text"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
       />
-      {data?.map((task) => (
+      {tasks?.map((task) => (
         <div key={task.id}>
           {task.text} <Link href={`/tasks/${task.id}`}>Details</Link>
           <button onClick={() => mutation.mutate(task.id)}>Delete</button>
@@ -49,3 +52,4 @@ export default function Tasks() {
     </div>
   );
 }
+
